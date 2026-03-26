@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TXN Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #030b0f;
+    --panel: #071520;
+    --border: #0d2d40;
+    --accent: #00e5ff;
+    --accent2: #ff3c6e;
+    --green: #00ff9d;
+    --yellow: #ffe94d;
+    --text: #c8dde8;
+    --dim: #4a6a7a;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .logo-icon {
+    width: 48px; height: 48px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(0,229,255,0.3);
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-family: var(--sans);
+    font-weight: 900;
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dim);
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .status-dot.active {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .status-label { color: var(--dim); }
+  .status-value { color: var(--accent); margin-left: 4px; }
+  .status-sep { color: var(--border); margin: 0 4px; }
+
+  /* Main card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  /* TPS control */
+  .tps-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 160px;
+  }
+  .input-group label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .tps-input {
+    background: #020d14;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 32px;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  .tps-input::-webkit-outer-spin-button,
+  .tps-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .tps-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,229,255,0.15);
+  }
+
+  /* Buttons */
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 28px;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-start {
+    background: var(--green);
+    color: #000;
+  }
+  .btn-start:hover:not(:disabled) {
+    background: #00ffb3;
+    box-shadow: 0 0 20px rgba(0,255,157,0.4);
+  }
+  .btn-stop {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+  .btn-stop:hover:not(:disabled) {
+    background: rgba(255,60,110,0.1);
+    box-shadow: 0 0 16px rgba(255,60,110,0.2);
+  }
+  .btn-update {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-update:hover:not(:disabled) {
+    background: rgba(0,229,255,0.08);
+    box-shadow: 0 0 16px rgba(0,229,255,0.2);
+  }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Quick TPS presets */
+  .presets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .preset-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--dim);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Metrics grid */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .metric {
+    background: #020d14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .metric-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    color: #fff;
+    line-height: 1;
+  }
+  .metric-value.accent { color: var(--accent); }
+  .metric-value.green  { color: var(--green);  }
+  .metric-value.yellow { color: var(--yellow); }
+
+  /* File info */
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #020d14;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    word-break: break-all;
+  }
+  .file-info .file-icon { color: var(--accent); font-size: 14px; flex-shrink: 0; }
+  .file-name { color: var(--text); }
+
+  /* Live log */
+  .log-area {
+    background: #020d14;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    height: 140px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .log-entry { color: var(--dim); }
+  .log-entry.info { color: var(--accent); }
+  .log-entry.success { color: var(--green); }
+  .log-entry.error { color: var(--accent2); }
+  .log-entry.warn { color: var(--yellow); }
+
+  /* Rate chart */
+  .rate-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rate-bar-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .rate-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    width: 0%;
+  }
+  .rate-bar-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo-icon">⚡</div>
+    <div class="header-text">
+      <h1>TXN Generator</h1>
+      <p>Transaction Data Engine · Real-time</p>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-label">STATUS</span>
+    <span class="status-value" id="statusText">IDLE</span>
+    <span class="status-sep">|</span>
+    <span class="status-label">TPS</span>
+    <span class="status-value" id="statusTps">0</span>
+    <span class="status-sep">|</span>
+    <span class="status-label">TOTAL</span>
+    <span class="status-value" id="statusTotal">0</span>
+    <span class="status-sep">|</span>
+    <span class="status-label" id="statusTime">--:--:--</span>
+  </div>
+
+  <!-- TPS Control -->
+  <div class="card">
+    <div class="card-title">⚙ Transaction Rate Control</div>
+    <div class="tps-row">
+      <div class="input-group">
+        <label>Transactions Per Second (TPS)</label>
+        <input class="tps-input" id="tpsInput" type="number" min="1" max="10000" value="30" placeholder="30"/>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-start" id="btnStart" onclick="startGen()">▶ Start</button>
+        <button class="btn btn-update" id="btnUpdate" onclick="updateTps()" disabled>↺ Update TPS</button>
+        <button class="btn btn-stop"  id="btnStop"  onclick="stopGen()"  disabled>■ Stop</button>
+      </div>
+    </div>
+    <div class="presets">
+      <span style="font-size:10px;color:var(--dim);letter-spacing:1px;align-self:center;">QUICK:</span>
+      <button class="preset-btn" onclick="setPreset(10)">10</button>
+      <button class="preset-btn" onclick="setPreset(30)">30</button>
+      <button class="preset-btn" onclick="setPreset(60)">60</button>
+      <button class="preset-btn" onclick="setPreset(100)">100</button>
+      <button class="preset-btn" onclick="setPreset(360)">360</button>
+      <button class="preset-btn" onclick="setPreset(500)">500</button>
+      <button class="preset-btn" onclick="setPreset(1000)">1000</button>
+    </div>
+    <div class="rate-bar-wrap" style="margin-top:16px;">
+      <div class="rate-bar-label" id="rateLabel">Rate: 0 txn/s</div>
+      <div class="rate-bar-track"><div class="rate-bar-fill" id="rateBar"></div></div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="card">
+    <div class="card-title">📊 Live Metrics</div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Current TPS</div>
+        <div class="metric-value accent" id="mTps">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Total Generated</div>
+        <div class="metric-value green" id="mTotal">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Elapsed (s)</div>
+        <div class="metric-value yellow" id="mElapsed">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Avg TPS</div>
+        <div class="metric-value" id="mAvg">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output File -->
+  <div class="card">
+    <div class="card-title">📁 Output File</div>
+    <div class="file-info">
+      <span class="file-icon">▤</span>
+      <span class="file-name" id="fileName">No file created yet</span>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--dim);font-family:var(--mono);">
+      Saved to: <span style="color:var(--text)">./output/</span> · New file created on each start
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="card-title">📋 Activity Log</div>
+    <div class="log-area" id="logArea"></div>
+  </div>
+
+</div>
+
+<script>
+const API = "";  // same origin
+let running = false;
+let startTime = null;
+let elapsed = 0;
+let elapsedTimer = null;
+let pollTimer = null;
+let prevTotal = 0;
+
+function log(msg, type="info") {
+  const area = document.getElementById("logArea");
+  const ts = new Date().toLocaleTimeString();
+  const div = document.createElement("div");
+  div.className = "log-entry " + type;
+  div.textContent = `[${ts}] ${msg}`;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  // Keep max 100 lines
+  while (area.children.length > 100) area.removeChild(area.firstChild);
+}
+
+function setPreset(val) {
+  document.getElementById("tpsInput").value = val;
+  if (running) updateTps();
+}
+
+async function startGen() {
+  const tps = parseInt(document.getElementById("tpsInput").value) || 30;
+  if (tps < 1) { log("TPS must be at least 1", "error"); return; }
+  try {
+    const r = await fetch(API + "/api/start", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({tps})
+    });
+    const d = await r.json();
+    if (d.error) { log(d.error, "error"); return; }
+    running = true;
+    startTime = Date.now();
+    prevTotal = 0;
+    updateButtons();
+    log(`Started — ${tps} TPS`, "success");
+    startElapsedTimer();
+    startPoll();
+  } catch(e) { log("Cannot reach server. Is server.py running?", "error"); }
+}
+
+async function stopGen() {
+  try {
+    const r = await fetch(API + "/api/stop", {method:"POST"});
+    const d = await r.json();
+    running = false;
+    updateButtons();
+    stopElapsedTimer();
+    stopPoll();
+    log(`Stopped. Total transactions: ${d.total}`, "warn");
+    document.getElementById("statusDot").classList.remove("active");
+    document.getElementById("statusText").textContent = "STOPPED";
+  } catch(e) { log("Error stopping", "error"); }
+}
+
+async function updateTps() {
+  const tps = parseInt(document.getElementById("tpsInput").value) || 30;
+  try {
+    await fetch(API + "/api/tps", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({tps})
+    });
+    log(`TPS updated to ${tps}`, "info");
+  } catch(e) { log("Error updating TPS", "error"); }
+}
+
+function updateButtons() {
+  document.getElementById("btnStart").disabled  = running;
+  document.getElementById("btnStop").disabled   = !running;
+  document.getElementById("btnUpdate").disabled = !running;
+}
+
+function startElapsedTimer() {
+  stopElapsedTimer();
+  elapsedTimer = setInterval(() => {
+    elapsed = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById("mElapsed").textContent = elapsed;
+    const now = new Date();
+    document.getElementById("statusTime").textContent =
+      now.toLocaleTimeString();
+  }, 1000);
+}
+function stopElapsedTimer() {
+  if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+}
+
+function startPoll() {
+  stopPoll();
+  pollTimer = setInterval(pollStatus, 1000);
+}
+function stopPoll() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function pollStatus() {
+  try {
+    const r = await fetch(API + "/api/status");
+    const d = await r.json();
+
+    const total = d.total || 0;
+    const tps   = d.tps   || 0;
+    const file  = d.file  || "";
+
+    document.getElementById("mTps").textContent   = tps;
+    document.getElementById("mTotal").textContent = total.toLocaleString();
+    document.getElementById("statusTps").textContent   = tps;
+    document.getElementById("statusTotal").textContent = total.toLocaleString();
+
+    if (file) document.getElementById("fileName").textContent = file;
+
+    // Avg TPS
+    if (elapsed > 0) {
+      document.getElementById("mAvg").textContent = (total / elapsed).toFixed(1);
+    }
+
+    // Rate bar (max visual = 1000 TPS)
+    const pct = Math.min((tps / 1000) * 100, 100);
+    document.getElementById("rateBar").style.width = pct + "%";
+    document.getElementById("rateLabel").textContent = `Rate: ${tps} txn/s`;
+
+    // Status dot
+    if (d.running) {
+      document.getElementById("statusDot").classList.add("active");
+      document.getElementById("statusText").textContent = "RUNNING";
+    }
+
+    prevTotal = total;
+  } catch(e) {}
+}
+
+// Init
+log("System ready. Enter TPS and click Start.", "info");
+updateButtons();
+</script>
+</body>
+</html>
